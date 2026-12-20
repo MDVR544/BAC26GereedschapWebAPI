@@ -6,7 +6,7 @@ import nl.novi.bac26gereedschapwebapi.Enums.RepairType;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "Repairs")
+@Table(name = "repairs")
 public class RepairEntity {
 
     @Id
@@ -20,10 +20,10 @@ public class RepairEntity {
     @Column(nullable = false)
     private double price;
 
-    @Column
+    @Column(name = "send_date", nullable = false)
     private LocalDate sendDate;
 
-    @Column
+    @Column(name = "return_date")
     private LocalDate returnDate;
 
     @ManyToOne

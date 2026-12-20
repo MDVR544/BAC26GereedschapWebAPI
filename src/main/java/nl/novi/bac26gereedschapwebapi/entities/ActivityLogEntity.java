@@ -6,7 +6,7 @@ import nl.novi.bac26gereedschapwebapi.Enums.Activity;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "activityLogs")
+@Table(name = "activity_logs")
 public class ActivityLogEntity {
 
     @Id
@@ -17,8 +17,8 @@ public class ActivityLogEntity {
     @Column(nullable = false)
     private Activity activity;
 
-    @Column(nullable = false)
-    private LocalDate date;
+    @Column(name = "creation_date", nullable = false)
+    private LocalDate creationDate;
 
     @ManyToOne
     @JoinColumn(name = "tool_id", nullable = false)
@@ -30,7 +30,7 @@ public class ActivityLogEntity {
 
     @PrePersist
     protected void onCreate(){
-        date = LocalDate.now();
+        creationDate = LocalDate.now();
     }
 
     public Long getId() {
@@ -49,12 +49,12 @@ public class ActivityLogEntity {
         this.activity = activity;
     }
 
-    public LocalDate getDate() {
-        return date;
+    public LocalDate getCreationDate() {
+        return creationDate;
     }
 
-    public void setDate(LocalDate date) {
-        this.date = date;
+    public void setCreationDate(LocalDate date) {
+        this.creationDate = date;
     }
 
     public ToolEntity getTool() {
