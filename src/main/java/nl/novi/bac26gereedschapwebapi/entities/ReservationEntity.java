@@ -23,7 +23,7 @@ public class ReservationEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "reservation_status", nullable = false)
-    private ReservationStatus status;
+    private ReservationStatus status = ReservationStatus.PENDING;
 
     @ManyToMany
     @JoinTable(
