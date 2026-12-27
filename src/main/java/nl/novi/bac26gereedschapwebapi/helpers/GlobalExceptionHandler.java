@@ -1,5 +1,6 @@
 package nl.novi.bac26gereedschapwebapi.helpers;
 
+import nl.novi.bac26gereedschapwebapi.exceptions.InvalidStatusException;
 import nl.novi.bac26gereedschapwebapi.exceptions.RecordNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,6 +36,13 @@ public class GlobalExceptionHandler {
             HttpMessageNotReadableException ex) {
 
         return ResponseEntity.badRequest()
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidStatusException.class)
+    public ResponseEntity<String> handleInvalidToolStatus(
+            InvalidStatusException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ex.getMessage());
     }
 }

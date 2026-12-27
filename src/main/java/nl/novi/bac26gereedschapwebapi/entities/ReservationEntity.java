@@ -36,7 +36,7 @@ public class ReservationEntity {
     private LoanEntity loan;
 
     @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id")
     private UserProfileEntity user;
 
     public UserProfileEntity getUser() {
