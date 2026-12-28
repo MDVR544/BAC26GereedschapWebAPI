@@ -14,6 +14,7 @@ import nl.novi.bac26gereedschapwebapi.repository.ToolRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -44,12 +45,11 @@ public class ReservationService {
     public ReservationResponseDTO createReservation(ReservationRequestDTO reservationDTO) {
         ReservationEntity newReservation = reservationDTOMapper.mapToEntity(reservationDTO);
 
-        Set<ToolEntity> newTools =
-                assignToolsToReservation(reservationDTO.toolIds());
-
-        updateToolStatus(newTools);
+        Set<ToolEntity> newTools = assignToolsToReservation(reservationDTO.toolIds());
 
         newReservation.setTools(newTools);
+
+        validateReservationDates(newReservation);
 
         newReservation = reservationRepository.save(newReservation);
 
@@ -62,17 +62,14 @@ public class ReservationService {
 
         validateReservationStatus(existingReservation);
 
-        Set<ToolEntity> oldTools =
-                new HashSet<>(existingReservation.getTools());
-
-        Set<ToolEntity> newTools =
-                assignToolsToReservation(reservationInput.toolIds(), oldTools);
-
-        updateToolStatus(oldTools, newTools);
+        Set<ToolEntity> newTools = assignToolsToReservation(reservationInput.toolIds());
 
         existingReservation.setReservationDate(reservationInput.reservationDate());
         existingReservation.setLoanPeriod(reservationInput.loanPeriod());
         existingReservation.setTools(newTools);
+
+        validateReservationDates(existingReservation);
+
         existingReservation.setStatus(ReservationStatus.PENDING);
         existingReservation = reservationRepository.save(existingReservation);
 
@@ -89,10 +86,6 @@ public class ReservationService {
         }
         existingReservation.setStatus(ReservationStatus.CANCELLED);
 
-        for(ToolEntity tool : existingReservation.getTools()){
-            tool.setToolStatus(ToolStatus.AVAILABLE);
-        }
-
     }
 
     private ReservationEntity getReservationEntity(Long id) {
@@ -108,42 +101,42 @@ public class ReservationService {
         }
     }
 
-    private void updateToolStatus (Set<ToolEntity> newTools){
-        for(ToolEntity tool : newTools){
-            tool.setToolStatus(ToolStatus.RESERVED);
-        }
-    }
-    private void updateToolStatus(Set<ToolEntity> oldTools, Set<ToolEntity> newTools) {
-        for(ToolEntity tool : oldTools){
-            if(!newTools.contains(tool)){
-                tool.setToolStatus(ToolStatus.AVAILABLE);
-            }
-        }
+    private void validateReservationDates(ReservationEntity reservation) {
+        LocalDate beginDate = reservation.getReservationDate();
+        LocalDate endDate= reservation.getReservationDate().plusDays(reservation.getLoanPeriod());
 
-        for(ToolEntity tool : newTools){
-            tool.setToolStatus(ToolStatus.RESERVED);
+        Set<ToolEntity> tools = reservation.getTools();
+
+        for(ToolEntity tool : tools){
+            if (tool.getToolStatus() == ToolStatus.UNDER_MAINTENANCE ||
+                    tool.getToolStatus() == ToolStatus.OUT_OF_ORDER) {
+                throw new InvalidStatusException("One or more requested tools are not available or under maintenance");
+            }
+
+            for (ReservationEntity existingReservation : tool.getReservations()) {
+
+                if(existingReservation.getStatus() == ReservationStatus.CANCELLED ||
+                        (existingReservation.getId().equals(reservation.getId()))) {
+                    continue;
+                }
+
+                LocalDate existingBeginDate = existingReservation.getReservationDate();
+                LocalDate existingEndDate = existingReservation.getReservationDate().plusDays(existingReservation.getLoanPeriod());
+
+                if(!beginDate.isAfter(existingEndDate) && !endDate.isBefore(existingBeginDate)) {
+                    throw new InvalidStatusException("one or more requested tools are not available for these dates");
+                }
+            }
         }
     }
 
     private Set<ToolEntity> assignToolsToReservation(Set<Long> toolIds) {
-        return assignToolsToReservation(toolIds, new HashSet<>());
-    }
-    // reservering tijdlijn moet hier nog toegevoegd worden als check of gereedschap wel toegevoegd kan worden.
-    private Set<ToolEntity> assignToolsToReservation(Set<Long> toolIds, Set<ToolEntity> existingTools) {
         List<ToolEntity> tools = toolRepository.findAllById(toolIds);
 
         if (tools.size() != toolIds.size()) {
             throw new RecordNotFoundException("One or more requested tools were not found");
         }
 
-        for (ToolEntity tool : tools){
-            if (tool.getToolStatus() != ToolStatus.AVAILABLE && !existingTools.contains(tool)) {
-                throw new InvalidStatusException("One or more requested tools are not available");
-            }
-        }
-
         return new HashSet<>(tools);
-
     }
-
 }

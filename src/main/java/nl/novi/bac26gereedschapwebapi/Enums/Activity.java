@@ -2,7 +2,7 @@ package nl.novi.bac26gereedschapwebapi.Enums;
 
 public enum Activity {
     CREATED,
-    RESERVED,
+    CREATED_RESERVATION,
     LOANED,
     CANCELLED,
     RETURNED_FROM_LOAN,
