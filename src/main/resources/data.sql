@@ -68,7 +68,7 @@ SELECT 'CREATED',
                                AND last_name = 'Konings');
 
 INSERT INTO tools (name, tool_Type, tool_status)
-VALUES ('Steeksleutel set', 'HAND_TOOLS', 'RESERVED');
+VALUES ('Steeksleutel set', 'HAND_TOOLS', 'AVAILABLE');
 
 INSERT INTO activity_logs (activity, creation_date, tool_id, user_id)
 SELECT 'CREATED',
@@ -166,6 +166,8 @@ SELECT '2026-12-12',
         WHERE first_name = 'Annie'
         AND last_name = 'Jansen');
 
+
+
 INSERT INTO reservations_tools (reservation_id, tool_id)
 SELECT (SELECT id
         FROM reservations
@@ -178,6 +180,13 @@ SELECT (SELECT id
         FROM tools
         WHERE name = 'Hammer');
 
+INSERT INTO activity_logs (activity, creation_date, tool_id, user_id)
+SELECT 'CREATED_RESERVATION',
+       '2026-12-05',
+       (SELECT id FROM tools WHERE name = 'Hammer'),
+       (SELECT id FROM users WHERE first_name = 'Annie'
+                               AND last_name = 'Jansen');
+
 UPDATE reservations
 SET reservation_status = 'CONFIRMED'
 WHERE reservation_date = '2026-12-12'
@@ -185,17 +194,6 @@ WHERE reservation_date = '2026-12-12'
                  FROM users
                  WHERE first_name = 'Annie'
                    AND last_name = 'Jansen');
-
-UPDATE tools
-SET tool_status = 'RESERVED'
-WHERE name = 'Hammer';
-
-INSERT INTO activity_logs (activity, creation_date, tool_id, user_id)
-SELECT 'RESERVED',
-       '2026-12-05',
-       (SELECT id FROM tools WHERE name = 'Hammer'),
-       (SELECT id FROM users WHERE first_name = 'Annie'
-                               AND last_name = 'Jansen');
 
 INSERT INTO loans (loan_date, return_date, reservation_id)
 SELECT '2026-12-12',
@@ -248,6 +246,27 @@ SELECT (SELECT id
         FROM tools
         WHERE name IN ('Steeksleutel set', 'Rolmaat', 'Boormachine');
 
+INSERT INTO activity_logs (activity, creation_date, tool_id, user_id)
+SELECT 'CREATED_RESERVATION',
+       '2026-12-20',
+       (SELECT id FROM tools WHERE name = 'Steeksleutel set'),
+       (SELECT id FROM users WHERE first_name = 'Henk'
+                               AND last_name = 'de Groot');
+
+INSERT INTO activity_logs (activity, creation_date, tool_id, user_id)
+SELECT 'CREATED_RESERVATION',
+       '2026-12-20',
+       (SELECT id FROM tools WHERE name = 'Rolmaat'),
+       (SELECT id FROM users WHERE first_name = 'Henk'
+                               AND last_name = 'de Groot');
+
+INSERT INTO activity_logs (activity, creation_date, tool_id, user_id)
+SELECT 'CREATED_RESERVATION',
+       '2026-12-20',
+       (SELECT id FROM tools WHERE name = 'Boormachine'),
+       (SELECT id FROM users WHERE first_name = 'Henk'
+                               AND last_name = 'de Groot');
+
 UPDATE reservations
 SET reservation_status = 'CONFIRMED'
 WHERE reservation_date = '2027-01-05'
@@ -256,30 +275,9 @@ WHERE reservation_date = '2027-01-05'
                  WHERE first_name = 'Henk'
                    AND last_name = 'de Groot');
 
-UPDATE tools
-SET tool_status = 'RESERVED'
-WHERE name IN ('Steeksleutel set', 'Rolmaat', 'Boormachine');
 
-INSERT INTO activity_logs (activity, creation_date, tool_id, user_id)
-SELECT 'RESERVED',
-       '2026-12-20',
-       (SELECT id FROM tools WHERE name = 'Steeksleutel set'),
-       (SELECT id FROM users WHERE first_name = 'Henk'
-                               AND last_name = 'de Groot');
 
-INSERT INTO activity_logs (activity, creation_date, tool_id, user_id)
-SELECT 'RESERVED',
-       '2026-12-20',
-       (SELECT id FROM tools WHERE name = 'Rolmaat'),
-       (SELECT id FROM users WHERE first_name = 'Henk'
-                               AND last_name = 'de Groot');
 
-INSERT INTO activity_logs (activity, creation_date, tool_id, user_id)
-SELECT 'RESERVED',
-       '2026-12-20',
-       (SELECT id FROM tools WHERE name = 'Boormachine'),
-       (SELECT id FROM users WHERE first_name = 'Henk'
-                               AND last_name = 'de Groot');
 
 
 

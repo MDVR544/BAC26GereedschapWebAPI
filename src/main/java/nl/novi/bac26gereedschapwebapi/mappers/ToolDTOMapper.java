@@ -6,6 +6,8 @@ import nl.novi.bac26gereedschapwebapi.entities.ToolEntity;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 public class ToolDTOMapper implements DTOMapper<ToolResponseDTO, ToolRequestDTO, ToolEntity> {
@@ -22,6 +24,10 @@ public class ToolDTOMapper implements DTOMapper<ToolResponseDTO, ToolRequestDTO,
     @Override
     public List<ToolResponseDTO> mapToDto(List<ToolEntity> tools) {
         return tools.stream().map(this::mapToDto).toList();
+    }
+
+    public Set<ToolResponseDTO> mapToDto(Set<ToolEntity> tools) {
+        return tools.stream().map(this::mapToDto).collect(Collectors.toSet());
     }
 
     @Override

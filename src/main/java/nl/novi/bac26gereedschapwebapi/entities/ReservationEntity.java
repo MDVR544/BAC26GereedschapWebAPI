@@ -23,7 +23,7 @@ public class ReservationEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "reservation_status", nullable = false)
-    private ReservationStatus status;
+    private ReservationStatus status = ReservationStatus.PENDING;
 
     @ManyToMany
     @JoinTable(
@@ -36,7 +36,7 @@ public class ReservationEntity {
     private LoanEntity loan;
 
     @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id")
     private UserProfileEntity user;
 
     public UserProfileEntity getUser() {
