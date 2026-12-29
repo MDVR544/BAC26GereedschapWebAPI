@@ -17,11 +17,11 @@ public class ActivityLogEntity {
     @Column(nullable = false)
     private Activity activity;
 
-    @Column(name = "creation_date", nullable = false)
+    @Column(name = "creation_date", nullable = false, updatable = false)
     private LocalDate creationDate;
 
     @ManyToOne
-    @JoinColumn(name = "tool_id", nullable = false)
+    @JoinColumn(name = "tool_id")
     private ToolEntity tool;
 
     @ManyToOne
