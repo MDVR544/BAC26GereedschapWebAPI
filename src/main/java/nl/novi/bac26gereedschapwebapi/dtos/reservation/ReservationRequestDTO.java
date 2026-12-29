@@ -8,7 +8,7 @@ import java.util.Set;
 public record ReservationRequestDTO(
 
         @NotNull(message = "loan period cannot be empty")
-        @Future(message = "Date cannot be in the present")
+        @Future(message = "Date cannot be in the past")
         LocalDate reservationDate,
 
         @NotNull(message = "loan period cannot be empty")
