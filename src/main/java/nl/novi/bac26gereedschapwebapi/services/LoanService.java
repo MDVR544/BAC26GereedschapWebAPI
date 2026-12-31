@@ -1,7 +1,9 @@
 package nl.novi.bac26gereedschapwebapi.services;
 
+import nl.novi.bac26gereedschapwebapi.Enums.Activity;
 import nl.novi.bac26gereedschapwebapi.Enums.ReservationStatus;
 import nl.novi.bac26gereedschapwebapi.Enums.ToolStatus;
+import nl.novi.bac26gereedschapwebapi.dtos.activityLog.ActivityLogRequestDTO;
 import nl.novi.bac26gereedschapwebapi.dtos.loan.LoanRequestDTO;
 import nl.novi.bac26gereedschapwebapi.dtos.loan.LoanResponseDTO;
 import nl.novi.bac26gereedschapwebapi.entities.LoanEntity;
@@ -25,11 +27,13 @@ public class LoanService {
     private final LoanRepository loanRepository;
     private final LoanDTOMapper loanDTOMapper;
     private final ReservationRepository reservationRepository;
+    private final ActivityLogService activityLogService;
 
-    public LoanService(LoanRepository loanRepository, LoanDTOMapper loanDTOMapper, ReservationRepository reservationRepository) {
+    public LoanService(LoanRepository loanRepository, LoanDTOMapper loanDTOMapper, ReservationRepository reservationRepository, ActivityLogService activityLogService) {
         this.loanRepository = loanRepository;
         this.loanDTOMapper = loanDTOMapper;
         this.reservationRepository = reservationRepository;
+        this.activityLogService = activityLogService;
     }
 
     public List<LoanResponseDTO> findAllLoans() {
@@ -54,10 +58,28 @@ public class LoanService {
 
         for (ToolEntity tool : reservation.getTools()) {
             tool.setToolStatus(ToolStatus.ON_LOAN);
+
+            activityLogService.createActivityLog(new ActivityLogRequestDTO(
+                            Activity.LOANED_TOOL,
+                            tool.getId(),
+                            reservation.getId(),
+                            null,
+                            null
+                    )
+            );
         }
 
         reservation.setStatus(ReservationStatus.CONVERTED);
         reservation.setLoan(newLoan);
+
+        activityLogService.createActivityLog(new ActivityLogRequestDTO(
+                        Activity.CONVERTED_RESERVATION,
+                        null,
+                        reservation.getId(),
+                        null,
+                        null
+                )
+        );
         return loanDTOMapper.mapToDto(newLoan);
 
     }
@@ -77,6 +99,15 @@ public class LoanService {
 
         for (ToolEntity tool : reservation.getTools()) {
             tool.setToolStatus(ToolStatus.AVAILABLE);
+
+            activityLogService.createActivityLog(new ActivityLogRequestDTO(
+                            Activity.RETURNED_FROM_LOAN,
+                            tool.getId(),
+                            reservation.getId(),
+                            null,
+                            null
+                    )
+            );
         }
 
         return loanDTOMapper.mapToDto(loan);

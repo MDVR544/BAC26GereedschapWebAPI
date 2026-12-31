@@ -10,13 +10,17 @@ public class ActivityLogResponseDTO {
     private Activity activity;
     private Long toolId;
     private Long userId;
+    private Long reservationId;
+    private Long repairId;
     private LocalDate creationDate;
 
-    public ActivityLogResponseDTO(Long id, Activity activity, Long toolId, Long userId, LocalDate creationDate) {
+    public ActivityLogResponseDTO(Long id, Activity activity, Long toolId, Long userId, Long reservationId, Long repairId, LocalDate creationDate) {
         this.id = id;
         this.activity = activity;
         this.toolId = toolId;
         this.userId = userId;
+        this.reservationId = reservationId;
+        this.repairId = repairId;
         this.creationDate = creationDate;
 
     }
@@ -51,6 +55,22 @@ public class ActivityLogResponseDTO {
 
     public void setUserId(Long userId) {
         this.userId = userId;
+    }
+
+    public Long getReservationId() {
+        return reservationId;
+    }
+
+    public void setReservationId(Long reservationId) {
+        this.reservationId = reservationId;
+    }
+
+    public Long getRepairId() {
+        return repairId;
+    }
+
+    public void setRepairId(Long repairId) {
+        this.repairId = repairId;
     }
 
     public LocalDate getCreationDate() {

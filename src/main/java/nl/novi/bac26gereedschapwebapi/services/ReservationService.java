@@ -1,7 +1,9 @@
 package nl.novi.bac26gereedschapwebapi.services;
 
+import nl.novi.bac26gereedschapwebapi.Enums.Activity;
 import nl.novi.bac26gereedschapwebapi.Enums.ReservationStatus;
 import nl.novi.bac26gereedschapwebapi.Enums.ToolStatus;
+import nl.novi.bac26gereedschapwebapi.dtos.activityLog.ActivityLogRequestDTO;
 import nl.novi.bac26gereedschapwebapi.dtos.reservation.ReservationRequestDTO;
 import nl.novi.bac26gereedschapwebapi.dtos.reservation.ReservationResponseDTO;
 import nl.novi.bac26gereedschapwebapi.entities.ReservationEntity;
@@ -25,11 +27,13 @@ public class ReservationService {
     private final ReservationRepository reservationRepository;
     private final ReservationDTOMapper reservationDTOMapper;
     private final ToolRepository toolRepository;
+    private final ActivityLogService activityLogService;
 
-    public ReservationService(ReservationRepository reservationRepository, ReservationDTOMapper reservationDTOMapper, ToolRepository toolRepository) {
+    public ReservationService(ReservationRepository reservationRepository, ReservationDTOMapper reservationDTOMapper, ToolRepository toolRepository, ActivityLogService activityLogService) {
         this.reservationRepository = reservationRepository;
         this.reservationDTOMapper = reservationDTOMapper;
         this.toolRepository = toolRepository;
+        this.activityLogService = activityLogService;
     }
 
     public List<ReservationResponseDTO> findAllReservations() {
@@ -53,6 +57,15 @@ public class ReservationService {
 
         newReservation = reservationRepository.save(newReservation);
 
+        activityLogService.createActivityLog(new ActivityLogRequestDTO(
+                        Activity.CREATED_RESERVATION,
+                        null,
+                         newReservation.getId(),
+                        null,
+                        null
+                )
+        );
+
         return reservationDTOMapper.mapToDto(newReservation);
     }
 
@@ -73,6 +86,15 @@ public class ReservationService {
         existingReservation.setStatus(ReservationStatus.PENDING);
         existingReservation = reservationRepository.save(existingReservation);
 
+        activityLogService.createActivityLog(new ActivityLogRequestDTO(
+                        Activity.UPDATED_RESERVATION,
+                        null,
+                        existingReservation.getId(),
+                        null,
+                        null
+                )
+        );
+
         return reservationDTOMapper.mapToDto(existingReservation);
     }
 
@@ -86,6 +108,14 @@ public class ReservationService {
         }
         existingReservation.setStatus(ReservationStatus.CANCELLED);
 
+        activityLogService.createActivityLog(new ActivityLogRequestDTO(
+                        Activity.CANCELLED_RESERVATION,
+                        null,
+                        existingReservation.getId(),
+                        null,
+                        null
+                )
+        );
     }
 
     private ReservationEntity getReservationEntity(Long id) {
@@ -103,11 +133,11 @@ public class ReservationService {
 
     private void validateReservationDates(ReservationEntity reservation) {
         LocalDate beginDate = reservation.getReservationDate();
-        LocalDate endDate= reservation.getReservationDate().plusDays(reservation.getLoanPeriod());
+        LocalDate endDate = reservation.getReservationDate().plusDays(reservation.getLoanPeriod());
 
         Set<ToolEntity> tools = reservation.getTools();
 
-        for(ToolEntity tool : tools){
+        for(ToolEntity tool : tools) {
             if (tool.getToolStatus() == ToolStatus.UNDER_MAINTENANCE ||
                     tool.getToolStatus() == ToolStatus.OUT_OF_ORDER) {
                 throw new InvalidStatusException("One or more requested tools are not available or under maintenance");

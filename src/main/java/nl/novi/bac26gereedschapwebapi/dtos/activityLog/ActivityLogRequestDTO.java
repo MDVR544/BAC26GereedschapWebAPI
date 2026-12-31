@@ -8,6 +8,8 @@ public record ActivityLogRequestDTO(
         @NotNull
         Activity activity,
         Long toolId,
-        Long userId
+        Long reservationId,
+        Long userId,
+        Long repairId
 ) {
 }

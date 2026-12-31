@@ -28,6 +28,14 @@ public class ActivityLogEntity {
     @JoinColumn(name = "user_id")
     private UserProfileEntity user;
 
+    @ManyToOne
+    @JoinColumn(name = "reservation_id")
+    private ReservationEntity reservation;
+
+    @ManyToOne
+    @JoinColumn(name = "repair_id")
+    private RepairEntity repair;
+
     @PrePersist
     protected void onCreate(){
         creationDate = LocalDate.now();
@@ -71,5 +79,21 @@ public class ActivityLogEntity {
 
     public void setUser(UserProfileEntity user) {
         this.user = user;
+    }
+
+    public ReservationEntity getReservation() {
+        return reservation;
+    }
+
+    public void setReservation(ReservationEntity reservation) {
+        this.reservation = reservation;
+    }
+
+    public RepairEntity getRepair() {
+        return repair;
+    }
+
+    public void setRepair(RepairEntity repair) {
+        this.repair = repair;
     }
 }

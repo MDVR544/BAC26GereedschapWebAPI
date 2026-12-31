@@ -14,6 +14,8 @@ public class ActivityLogDTOMapper implements DTOMapper<ActivityLogResponseDTO, A
     public ActivityLogResponseDTO mapToDto(ActivityLogEntity activityLog) {
         Long toolId = null;
         Long userId = null;
+        Long reservationId = null;
+        Long repairId = null;
 
         if(activityLog.getTool() != null) {
             toolId = activityLog.getTool().getId();
@@ -21,12 +23,21 @@ public class ActivityLogDTOMapper implements DTOMapper<ActivityLogResponseDTO, A
         if(activityLog.getUser() != null) {
             userId = activityLog.getUser().getId();
         }
+        if(activityLog.getReservation() != null) {
+            reservationId = activityLog.getReservation().getId();
+        }
+        if(activityLog.getRepair() != null) {
+            repairId = activityLog.getRepair().getId();
+        }
+
 
         return new ActivityLogResponseDTO(
                 activityLog.getId(),
                 activityLog.getActivity(),
                 toolId,
                 userId,
+                reservationId,
+                repairId,
                 activityLog.getCreationDate()
                 );
     }
