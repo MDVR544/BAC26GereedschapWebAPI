@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import nl.novi.bac26gereedschapwebapi.Enums.RepairType;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "repairs")
@@ -29,6 +31,9 @@ public class RepairEntity {
     @ManyToOne
     @JoinColumn(name = "tool_id", nullable = false)
     private ToolEntity tool;
+
+    @OneToMany(mappedBy = "repair")
+    private List<ActivityLogEntity> activityLogs = new ArrayList<>();
 
 //    private byte repairReport;
 
@@ -78,5 +83,13 @@ public class RepairEntity {
 
     public void setTool(ToolEntity tool) {
         this.tool = tool;
+    }
+
+    public List<ActivityLogEntity> getActivityLogs() {
+        return activityLogs;
+    }
+
+    public void setActivityLogs(List<ActivityLogEntity> activityLogs) {
+        this.activityLogs = activityLogs;
     }
 }

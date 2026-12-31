@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 import nl.novi.bac26gereedschapwebapi.Enums.ReservationStatus;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -38,6 +40,10 @@ public class ReservationEntity {
     @ManyToOne
     @JoinColumn(name = "user_id")
     private UserProfileEntity user;
+
+    @OneToMany(mappedBy = "reservation")
+    private List<ActivityLogEntity> activityLogs = new ArrayList<>();
+
 
     public UserProfileEntity getUser() {
         return user;
@@ -93,5 +99,13 @@ public class ReservationEntity {
 
     public void setLoan(LoanEntity loan) {
         this.loan = loan;
+    }
+
+    public List<ActivityLogEntity> getActivityLogs() {
+        return activityLogs;
+    }
+
+    public void setActivityLogs(List<ActivityLogEntity> activityLogs) {
+        this.activityLogs = activityLogs;
     }
 }

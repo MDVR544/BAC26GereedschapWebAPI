@@ -1,6 +1,8 @@
 package nl.novi.bac26gereedschapwebapi.services;
 
+import nl.novi.bac26gereedschapwebapi.Enums.Activity;
 import nl.novi.bac26gereedschapwebapi.Enums.ToolStatus;
+import nl.novi.bac26gereedschapwebapi.dtos.activityLog.ActivityLogRequestDTO;
 import nl.novi.bac26gereedschapwebapi.dtos.repair.RepairRequestDTO;
 import nl.novi.bac26gereedschapwebapi.dtos.repair.RepairResponseDTO;
 import nl.novi.bac26gereedschapwebapi.entities.RepairEntity;
@@ -13,6 +15,7 @@ import nl.novi.bac26gereedschapwebapi.repository.ToolRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -21,11 +24,13 @@ public class RepairService {
     private final RepairRepository repairRepository;
     private final RepairDTOMapper repairDTOMapper;
     private final ToolRepository toolRepository;
+    private final ActivityLogService activityLogService;
 
-    public RepairService(RepairRepository repairRepository, RepairDTOMapper repairDTOMapper, ToolRepository toolRepository) {
+    public RepairService(RepairRepository repairRepository, RepairDTOMapper repairDTOMapper, ToolRepository toolRepository, ActivityLogService activityLogService) {
         this.repairRepository = repairRepository;
         this.repairDTOMapper = repairDTOMapper;
         this.toolRepository = toolRepository;
+        this.activityLogService = activityLogService;
     }
 
     public List<RepairResponseDTO> findAllRepairs(){
@@ -46,6 +51,15 @@ public class RepairService {
         tool.setToolStatus(ToolStatus.UNDER_MAINTENANCE);
 
         newRepair = repairRepository.save(newRepair);
+
+        activityLogService.createActivityLog(new ActivityLogRequestDTO(
+                        Activity.CREATED_REPAIR,
+                        tool.getId(),
+                        null,
+                        null,
+                        newRepair.getId()
+                )
+        );
         return repairDTOMapper.mapToDto(newRepair);
     }
 
@@ -54,6 +68,7 @@ public class RepairService {
         RepairEntity existingRepairEntity = getRepairEntity(id);
         ToolEntity oldTool = existingRepairEntity.getTool();
         ToolEntity newTool;
+        LocalDate oldReturnDate = existingRepairEntity.getReturnDate();
 
         if(existingRepairEntity.getReturnDate() == null) {
             if(oldTool.getId().equals(repairRequestDTO.toolId())){
@@ -64,8 +79,10 @@ public class RepairService {
             }
             if(repairRequestDTO.returnDate() == null) {
                 newTool.setToolStatus(ToolStatus.UNDER_MAINTENANCE);
+
             } else {
                 newTool.setToolStatus(ToolStatus.AVAILABLE);
+
             }
             existingRepairEntity.setTool(newTool);
         }
@@ -75,11 +92,34 @@ public class RepairService {
         existingRepairEntity.setReturnDate(repairRequestDTO.returnDate());
         existingRepairEntity.setPrice(repairRequestDTO.price());
 
+        Activity activity = oldReturnDate == null && repairRequestDTO.returnDate() != null
+                ? Activity.FINISHED_REPAIR
+                : Activity.UPDATED_REPAIR;
+
+        activityLogService.createActivityLog(new ActivityLogRequestDTO(
+                activity,
+                existingRepairEntity.getTool().getId(),
+                null,
+                null,
+                existingRepairEntity.getId()
+            )
+        );
+
         return repairDTOMapper.mapToDto(existingRepairEntity);
     }
 
     public void deleteRepair(Long id) {
-       repairRepository.delete(getRepairEntity(id));
+        RepairEntity existingRepairEntity = getRepairEntity(id);
+        repairRepository.delete(existingRepairEntity);
+
+        activityLogService.createActivityLog(new ActivityLogRequestDTO(
+                        Activity.DELETED_REPAIR,
+                        null,
+                        null,
+                        null,
+                        existingRepairEntity.getId()
+                )
+        );
     }
 
     private RepairEntity getRepairEntity(Long id) {
