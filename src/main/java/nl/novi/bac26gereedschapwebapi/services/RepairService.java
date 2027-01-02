@@ -66,25 +66,14 @@ public class RepairService {
     @Transactional
     public RepairResponseDTO updateRepair(Long id, RepairRequestDTO repairRequestDTO) {
         RepairEntity existingRepairEntity = getRepairEntity(id);
-        ToolEntity oldTool = existingRepairEntity.getTool();
-        ToolEntity newTool;
         LocalDate oldReturnDate = existingRepairEntity.getReturnDate();
+        LocalDate newReturnDate = repairRequestDTO.returnDate();
+
 
         if(existingRepairEntity.getReturnDate() == null) {
-            if(oldTool.getId().equals(repairRequestDTO.toolId())){
-                newTool = oldTool;
-            } else {
-                oldTool.setToolStatus(ToolStatus.AVAILABLE);
-                newTool = getToolEntity(repairRequestDTO.toolId());
-            }
-            if(repairRequestDTO.returnDate() == null) {
-                newTool.setToolStatus(ToolStatus.UNDER_MAINTENANCE);
-
-            } else {
-                newTool.setToolStatus(ToolStatus.AVAILABLE);
-
-            }
+            ToolEntity newTool = validatieTool(existingRepairEntity, repairRequestDTO);
             existingRepairEntity.setTool(newTool);
+            updateToolStatus(newTool, newReturnDate);
         }
 
         existingRepairEntity.setRepairType(repairRequestDTO.repairType());
@@ -92,7 +81,7 @@ public class RepairService {
         existingRepairEntity.setReturnDate(repairRequestDTO.returnDate());
         existingRepairEntity.setPrice(repairRequestDTO.price());
 
-        Activity activity = oldReturnDate == null && repairRequestDTO.returnDate() != null
+        Activity activity = oldReturnDate == null && newReturnDate != null
                 ? Activity.FINISHED_REPAIR
                 : Activity.UPDATED_REPAIR;
 
@@ -108,6 +97,7 @@ public class RepairService {
         return repairDTOMapper.mapToDto(existingRepairEntity);
     }
 
+    @Transactional
     public void deleteRepair(Long id) {
         RepairEntity existingRepairEntity = getRepairEntity(id);
         repairRepository.delete(existingRepairEntity);
@@ -135,5 +125,28 @@ public class RepairService {
             throw new InvalidStatusException("Tool " + id + " is not Available");
         }
         return existingToolEntity;
+    }
+
+    private ToolEntity validatieTool(RepairEntity repair, RepairRequestDTO repairRequestDTO) {
+        ToolEntity oldTool = repair.getTool();
+        ToolEntity newTool;
+
+        if(oldTool.getId().equals(repairRequestDTO.toolId())) {
+            newTool = oldTool;
+        } else {
+            oldTool.setToolStatus(ToolStatus.AVAILABLE);
+            newTool = getToolEntity(repairRequestDTO.toolId());
+        }
+
+        return newTool;
+    }
+
+    private void updateToolStatus(ToolEntity tool, LocalDate returnDate) {
+        if(returnDate == null) {
+            tool.setToolStatus(ToolStatus.UNDER_MAINTENANCE);
+
+        } else {
+            tool.setToolStatus(ToolStatus.AVAILABLE);
+        }
     }
 }

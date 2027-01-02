@@ -47,8 +47,7 @@ public class LoanService {
 
     @Transactional
     public LoanResponseDTO createLoan(LoanRequestDTO loanRequestDTO){
-        ReservationEntity reservation = reservationRepository.findById(loanRequestDTO.reservationId())
-                .orElseThrow(() -> new RecordNotFoundException("Reservation " + loanRequestDTO.reservationId() +" not found"));
+        ReservationEntity reservation = getReservationEntity(loanRequestDTO.reservationId());
 
         validateReservationToLoan(reservation);
 
@@ -86,8 +85,7 @@ public class LoanService {
 
     @Transactional
     public LoanResponseDTO updateLoan(LoanRequestDTO loanRequestDTO) {
-        ReservationEntity reservation = reservationRepository.findById(loanRequestDTO.reservationId())
-                .orElseThrow(() -> new RecordNotFoundException("Reservation " + loanRequestDTO.reservationId() + " not found"));
+        ReservationEntity reservation = getReservationEntity(loanRequestDTO.reservationId());
 
         LoanEntity loan = reservation.getLoan();
 
@@ -127,5 +125,11 @@ private void validateReservationToLoan(ReservationEntity reservation) {
         LoanEntity existingLoanEntity = loanRepository.findById(id)
                 .orElseThrow(() -> new RecordNotFoundException("Loan " + id +" not found"));
         return existingLoanEntity;
+    }
+
+    private ReservationEntity getReservationEntity(Long id) {
+        ReservationEntity existingReservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new RecordNotFoundException("Reservation " + id +" not found"));
+        return existingReservation;
     }
 }

@@ -8,9 +8,6 @@ public class LoanResponseDTO {
     private LocalDate loanDate;
     private LocalDate returnDate;
 
-    public LoanResponseDTO() {
-    }
-
     public LoanResponseDTO(Long id, LocalDate loanDate, LocalDate returnDate) {
         this.id = id;
         this.loanDate = loanDate;

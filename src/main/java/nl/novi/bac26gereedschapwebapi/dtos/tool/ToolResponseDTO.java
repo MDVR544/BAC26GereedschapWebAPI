@@ -10,9 +10,6 @@ public class ToolResponseDTO {
     private String name;
     private ToolStatus toolStatus;
 
-    public ToolResponseDTO(){
-
-    }
 
     public ToolResponseDTO(Long id, ToolType toolType, String name, ToolStatus toolStatus) {
         this.id = id;

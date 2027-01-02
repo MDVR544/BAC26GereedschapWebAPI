@@ -18,10 +18,6 @@ public class ExtendedReservationResponseDTO extends ReservationResponseDTO{
         this.tools = tools;
     }
 
-    public ExtendedReservationResponseDTO() {
-
-    }
-
     public Set<ToolResponseDTO> getTools() {
         return tools;
     }
